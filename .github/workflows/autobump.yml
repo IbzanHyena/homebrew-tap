@@ -1,0 +1,65 @@
+# Opens a pull request when a formula's upstream repository publishes a new release.
+# This replaces the `brew bump` workflow from `brew tap-new`: `brew bump-formula-pr` rewrites only the
+# top-level `url`, so it cannot bump formulae that download a different build per platform.
+name: bump
+
+on:
+  schedule:
+    # Every day at 7:25 UTC
+    - cron: 25 7 * * *
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash -xeuo pipefail {0}
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Bump formulae
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # A release can be visible before its builds finish uploading, so a failed bump is retried
+          # on the next run. Keep going so one formula cannot block the others.
+          failed=0
+          for formula in Formula/*.rb; do
+            name="$(basename "$formula" .rb)"
+            if ! version="$(python3 .github/scripts/bump.py "$formula")"; then
+              echo "::error file=$formula::Could not bump $name."
+              git restore "$formula"
+              failed=1
+              continue
+            fi
+            if [[ -z "$version" ]]; then
+              continue
+            fi
+
+            branch="bump-$name-$version"
+            if git ls-remote --exit-code --heads origin "$branch"; then
+              echo "$branch already exists, so a pull request should already be open."
+              git restore "$formula"
+              continue
+            fi
+
+            git switch --create "$branch"
+            git commit --message "$name $version" -- "$formula"
+            git push origin "$branch"
+            gh pr create --base main --head "$branch" --title "$name $version" \
+              --body "Bumps \`$name\` to the latest upstream release, $version."
+            git switch main
+          done
+
+          exit "$failed"
