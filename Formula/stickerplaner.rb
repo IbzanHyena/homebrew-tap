@@ -2,8 +2,8 @@ class Stickerplaner < Formula
   desc "Crop images to their content and resize them into 512px stickers"
   homepage "https://github.com/IbzanHyena/StickerPlaner"
   # Linux x86_64 build; the macOS builds are chosen in `on_macos` below.
-  url "https://github.com/IbzanHyena/StickerPlaner/releases/download/v1.0.0/StickerPlaner-v1.0.0-linux-x64.tar.gz"
-  sha256 "558e7595e21a72ebdc2022b44e542c5452fb92d35aa16517e257add22af5c5f2"
+  url "https://github.com/IbzanHyena/StickerPlaner/releases/download/v1.0.1/StickerPlaner-v1.0.1-linux-x64.tar.gz"
+  sha256 "8dbb0e51d785883a8e49e9a5ed7ddff09a6f0122904761d960b46b6ca9e7450a"
 
   livecheck do
     url :stable
@@ -12,12 +12,12 @@ class Stickerplaner < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/IbzanHyena/StickerPlaner/releases/download/v1.0.0/StickerPlaner-v1.0.0-osx-arm64.tar.gz"
-      sha256 "3fd6b5f0e5f3f3b40541dd97e02a1afd7651daf3a63b01db4f99f86dd2d672b3"
+      url "https://github.com/IbzanHyena/StickerPlaner/releases/download/v1.0.1/StickerPlaner-v1.0.1-osx-arm64.tar.gz"
+      sha256 "b93c2932ca6ce9dbf1a65616f2d0b6190c55c690f97d10320091aaba48191f4c"
     end
     on_intel do
-      url "https://github.com/IbzanHyena/StickerPlaner/releases/download/v1.0.0/StickerPlaner-v1.0.0-osx-x64.tar.gz"
-      sha256 "674274c24a25b6ac19bd9ced5384177871ef464d72507a67473e218fed3922eb"
+      url "https://github.com/IbzanHyena/StickerPlaner/releases/download/v1.0.1/StickerPlaner-v1.0.1-osx-x64.tar.gz"
+      sha256 "e332529fb77761fdd748fbcdf088b566acef197785196eeeaf734c4874b0d879"
     end
   end
 
